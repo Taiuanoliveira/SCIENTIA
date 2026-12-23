@@ -23,3 +23,8 @@ main p{color:var(--suave)}
   #menu{display:block}
   .niveis{grid-template-columns:1fr}
 }
+.cartao{background:var(--superficie);border:1px solid var(--borda);border-radius:12px;padding:20px}
+.cartao button{display:block;width:100%;text-align:left;margin-top:10px;cursor:pointer}
+.cartao button.certa{border:2px solid var(--acao);font-weight:700}
+.cartao button.errada{border:2px dashed #c2413b}
+.cartao button:disabled{cursor:default;color:var(--texto)}
