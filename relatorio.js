@@ -1,9 +1,29 @@
 const periodo = document.createElement("select");
-[["7", "Últimos 7 dias"], ["30", "Últimos 30 dias"], ["90", "Últimos 3 meses"], ["0", "Todo o histórico"]]
+[["7", "Últimos 7 dias"], ["30", "Últimos 30 dias"], ["90", "Últimos 3 meses"], ["0", "Todo o histórico"], ["datas", "Escolher datas"]]
   .forEach(([valor, nome]) => periodo.append(new Option(nome, valor)));
 periodo.value = "30";
 
+const inicioData = document.createElement("input");
+const fimData = document.createElement("input");
+inicioData.type = fimData.type = "date";
+
+function porDificuldade(lista) {
+  return [["facil", "Fácil"], ["media", "Média"], ["dificil", "Difícil"], ["", "Sem classificação"]].flatMap(([valor, nome]) => {
+    const grupo = lista.filter((t) => {
+      const d = questoes.find((q) => q.id === t.questao)?.dificuldade;
+      return (["facil", "media", "dificil"].includes(d) ? d : "") === valor;
+    });
+    const tempo = Math.round(grupo.reduce((s, t) => s + (t.segundos || 0), 0) / grupo.length);
+    return grupo.length ? [`${nome}: ${taxa(grupo)}, ${tempo} s por questão`] : [];
+  });
+}
+
 function doPeriodo() {
+  if (periodo.value === "datas") {
+    const de = inicioData.value ? new Date(inicioData.value + "T00:00") : 0;
+    const ate = fimData.value ? new Date(fimData.value + "T23:59:59.999") : Infinity;
+    return tentativas.filter((t) => new Date(t.data) >= de && new Date(t.data) <= ate);
+  }
   const dias = Number(periodo.value);
   return tentativas.filter((t) => !dias || Date.now() - new Date(t.data) <= dias * 86400000);
 }
@@ -33,6 +53,7 @@ function relatorioTexto() {
     "# Relatório de aprendizagem SCIENTIA",
     `Período: ${periodo.selectedOptions[0].text}. Gerado em ${new Date().toLocaleDateString("pt-BR")}.`,
     `\n## Geral\n${taxa(lista)}. Tempo médio por questão: ${segundos} s.`,
+    "\n## Por dificuldade", ...porDificuldade(lista).map((l) => `- ${l}`),
     "\n## Por disciplina", ...agrupar(lista, (t) => t.disciplina).map(([n, g]) => `- ${n}: ${taxa(g)}`),
     "\n## Por assunto", ...agrupar(lista, assunto).map(([n, g]) => `- ${n}: ${taxa(g)}`),
     "\n## Assuntos com 2 ou mais erros",
@@ -51,13 +72,30 @@ function planilha() {
 }
 
 const aviso = criar("p", "");
+const resultado = criar("div", "");
+const datas = criar("div", "");
+const rotuloDe = criar("label", "De "), rotuloAte = criar("label", "Até ");
+rotuloDe.append(inicioData);
+rotuloAte.append(fimData);
+datas.append(rotuloDe, rotuloAte);
+
+function mostrarPeriodo() {
+  datas.hidden = periodo.value !== "datas";
+  const lista = doPeriodo();
+  resultado.replaceChildren(...(lista.length
+    ? [criar("p", `No período: ${taxa(lista)}.`), criar("strong", "Por dificuldade"), ...porDificuldade(lista).map((l) => criar("p", l))]
+    : [criar("p", "Não há respostas nesse período.")]));
+}
+periodo.onchange = inicioData.onchange = fimData.onchange = mostrarPeriodo;
+addEventListener("hashchange", mostrarPeriodo);
 function exportar(nome, gerar) {
   aviso.textContent = doPeriodo().length ? "" : "Não há respostas nesse período.";
   if (doPeriodo().length) baixar(nome, gerar());
 }
 
 document.getElementById("relatorio").append(cartaoCom(
-  criar("h2", "Relatório"), periodo,
+  criar("h2", "Relatório"), periodo, datas, resultado,
   botao("Baixar relatório para IA", () => exportar("relatorio-scientia.md", relatorioTexto)),
   botao("Baixar meus dados (planilha)", () => exportar("meus-dados.csv", planilha)),
   aviso));
+mostrarPeriodo();
