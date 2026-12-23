@@ -49,7 +49,7 @@ function mostrarQuestao() {
 
 function responder(q, escolha, botoes, cartao) {
   const acertou = escolha === q.certa;
-  tentativas.push({ questao: q.id, disciplina: q.disciplina, escolha, acertou,
+  tentativas.push({ questao: q.id, disciplina: q.disciplina, assunto: q.assunto || "", escolha, acertou,
     data: new Date().toISOString(), segundos: Math.round((Date.now() - inicio) / 1000) });
   try { localStorage.setItem("tentativas", JSON.stringify(tentativas)); } catch {}
   botoes.forEach((b) => (b.disabled = true));
