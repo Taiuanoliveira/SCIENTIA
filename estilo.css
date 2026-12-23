@@ -47,3 +47,5 @@ progress::-moz-progress-bar{background:var(--acao)}
   .indicadores{grid-template-columns:1fr 1fr}
   .niveis{grid-template-columns:1fr}
 }
+textarea{display:block;width:100%;min-height:80px;margin:12px 0;font:inherit;padding:10px;border:1px solid var(--borda);border-radius:10px;background:var(--superficie);color:var(--texto)}
+@media print{#lateral,header,#relatorio,main button{display:none!important}}
