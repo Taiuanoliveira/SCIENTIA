@@ -25,10 +25,31 @@ function criar(tag, texto) {
 
 function mostrarResumo() {
   if (!tentativas.length) return;
-  const acertos = tentativas.filter((t) => t.acertou).length;
   const total = tentativas.length;
-  document.getElementById("resumo").textContent =
-    `${total} respostas, ${acertos} acertos, ${total - acertos} erros. Aproveitamento: ${Math.round((acertos / total) * 100)}%.`;
+  const acertos = tentativas.filter((t) => t.acertou).length;
+  const pct = (c, n) => Math.round((c / n) * 100);
+  const cartoes = criar("div", "");
+  cartoes.className = "indicadores";
+  [["Respostas", total], ["Acertos", acertos], ["Erros", total - acertos], ["Aproveitamento", `${pct(acertos, total)}%`]]
+    .forEach(([nome, valor]) => {
+      const c = criar("div", "");
+      c.className = "cartao";
+      c.append(criar("span", nome), criar("strong", valor));
+      cartoes.append(c);
+    });
+  const grafico = criar("div", "");
+  grafico.className = "cartao";
+  grafico.append(criar("h2", "Por disciplina"));
+  new Set(tentativas.map((t) => t.disciplina)).forEach((nome) => {
+    const grupo = tentativas.filter((t) => t.disciplina === nome);
+    const certas = grupo.filter((t) => t.acertou).length;
+    const barra = criar("progress", "");
+    barra.max = 100;
+    barra.value = pct(certas, grupo.length);
+    barra.setAttribute("aria-label", nome);
+    grafico.append(criar("p", `${nome}: ${barra.value}% (${certas} de ${grupo.length})`), barra);
+  });
+  document.getElementById("resumo").replaceChildren(cartoes, grafico);
 }
 
 function mostrarQuestao() {
