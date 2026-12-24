@@ -21,17 +21,17 @@ function mostrarCaderno() {
     const motivo = document.createElement("select");
     motivo.append(new Option("Por que errei?", ""), ...MOTIVOS.map((m) => new Option(m, m)));
     motivo.value = erro.tipo_erro || "";
-    motivo.onchange = () => { erro.tipo_erro = motivo.value; gravar("tentativas", tentativas); };
+    motivo.onchange = () => { erro.tipo_erro = motivo.value; window.salvarMotivo?.(erro); };
 
     const texto = document.createElement("textarea");
     texto.value = nota.texto;
     texto.placeholder = "Minhas observações";
-    texto.oninput = () => { nota.texto = texto.value; gravar("caderno", notas); };
+    texto.oninput = () => { nota.texto = texto.value; window.salvarNota?.(q.id, nota); };
 
     const revisada = document.createElement("input");
     revisada.type = "checkbox";
     revisada.checked = nota.revisada;
-    revisada.onchange = () => { nota.revisada = revisada.checked; gravar("caderno", notas); };
+    revisada.onchange = () => { nota.revisada = revisada.checked; window.salvarNota?.(q.id, nota); };
     const rotulo = criar("label", " Revisada");
     rotulo.prepend(revisada);
 

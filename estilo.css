@@ -49,3 +49,6 @@ progress::-moz-progress-bar{background:var(--acao)}
 }
 textarea{display:block;width:100%;min-height:80px;margin:12px 0;font:inherit;padding:10px;border:1px solid var(--borda);border-radius:10px;background:var(--superficie);color:var(--texto)}
 @media print{#lateral,header,#relatorio,main button{display:none!important}}
+#entrada{position:fixed;inset:0;z-index:9;background:var(--fundo);display:grid;place-items:center;padding:16px;overflow:auto}
+#entrada form{width:min(380px,100%)}
+#entrada input{display:block;width:100%;margin-bottom:12px}
