@@ -81,9 +81,14 @@ datas.append(rotuloDe, rotuloAte);
 
 function mostrarPeriodo() {
   datas.hidden = periodo.value !== "datas";
+  mostrarAnalise();
   const lista = doPeriodo();
+  const grafico = document.createElement("progress");
+  grafico.max = lista.length || 1;
+  grafico.value = lista.filter((t) => t.acertou).length;
+  grafico.setAttribute("aria-label", "Proporção de acertos");
   resultado.replaceChildren(...(lista.length
-    ? [criar("p", `No período: ${taxa(lista)}.`), criar("strong", "Por dificuldade"), ...porDificuldade(lista).map((l) => criar("p", l))]
+    ? [criar("p", `No período: ${taxa(lista)}.`), grafico, criar("strong", "Por dificuldade"), ...porDificuldade(lista).map((l) => criar("p", l))]
     : [criar("p", "Não há respostas nesse período.")]));
 }
 periodo.onchange = inicioData.onchange = fimData.onchange = mostrarPeriodo;
@@ -93,9 +98,12 @@ function exportar(nome, gerar) {
   if (doPeriodo().length) baixar(nome, gerar());
 }
 
+document.getElementById("filtro").append(cartaoCom(criar("h2", "Período"), periodo, datas, resultado));
+
 document.getElementById("relatorio").append(cartaoCom(
-  criar("h2", "Relatório"), periodo, datas, resultado,
+  criar("h2", "Relatório"),
   botao("Baixar relatório para IA", () => exportar("relatorio-scientia.md", relatorioTexto)),
+  botao("Baixar relatório em TXT", () => exportar("relatorio-scientia.txt", () => relatorioTexto().replace(/^#+ /gm, ""))),
   botao("Baixar meus dados (planilha)", () => exportar("meus-dados.csv", planilha)),
   aviso));
 mostrarPeriodo();
